@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Mkhondo Community Portal</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Poppins", sans-serif; background: #eef1f5; }
+
+    /* Header */
+    header {
+      background: #0A0A0A;
+      color: #fff;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+    header h1 { font-size: 1.6rem; font-weight: 600; }
+
+    nav { margin-top: 0.7rem; }
+    nav a {
+      color: #fff;
+      margin: 0 1rem;
+      text-decoration: none;
+      font-weight: 300;
+      transition: 0.3s;
+    }
+    nav a:hover { color: #00b7ff; }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 2rem;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      font-weight: 600;
+      color: #007bff;
+      margin-bottom: 1rem;
+    }
+
+    /* Inputs */
+    input, textarea {
+      width: 100%;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+      background: #f9f9f9;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #007bff;
+      outline: none;
+      background: #fff;
+    }
+
+    /* Buttons */
+    button {
+      padding: 0.7rem 1.4rem;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: 0.3s;
+      margin-top: 0.5rem;
+    }
+    button:hover { background: #0056b3; }
+
+    /* Post Cards */
+    .post-card {
+      background: #fdfdfd;
+      padding: 1.3rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      border-left: 5px solid #007bff;
+      transition: 0.3s;
+    }
+
+    .post-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+
+    .post-card h4 {
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .post-card button {
+      background: #dc3545;
+      border-radius: 8px;
+    }
+
+    .post-card button:hover { background: #c82333; }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      header h1 { font-size: 1.2rem; }
+      nav a { margin: 0 0.4rem; font-size: 0.9rem; }
+      .container { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Admin Panel – Mkhondo Community Portal</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="posts.html">Opportunities</a>
+    <a href="login.html">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Add Post -->
+  <h2>Add New Opportunity</h2>
+
+  <input type="text" id="title" placeholder="Title" required>
+  <input type="text" id="category" placeholder="Category (job, bursary, funding, tender, news)" required>
+  <textarea id="description" rows="4" placeholder="Description" required></textarea>
+  <input type="text" id="link" placeholder="Link (optional)">
+  <button onclick="addPost()">Add Post</button>
+
+  <br><br>
+
+  <!-- Notifications -->
+  <h2>Send Notification to All Users</h2>
+
+  <input type="text" id="notificationMsg" placeholder="Notification message">
+  <button onclick="sendNotification()">Send Notification</button>
+
+  <br><br>
+
+  <!-- Posts -->
+  <h2>Existing Opportunities</h2>
+  <div id="postsContainer"></div>
+</div>
+
+<script>
+// Load posts from localStorage or use default
+let posts = JSON.parse(localStorage.getItem("communityPosts")) || [
+  { id: 1, title: "IT Support Technician", category: "job", description: "Apply now for IT Support position.", link: "#" },
+  { id: 2, title: "Engineering Bursary", category: "bursary", description: "Deadline: 30 Nov. Apply for engineering studies bursary.", link: "#" }
+];
+
+function savePosts() {
+  localStorage.setItem("communityPosts", JSON.stringify(posts));
+}
+
+function displayPosts() {
+  const container = document.getElementById("postsContainer");
+  container.innerHTML = "";
+  posts.forEach(post => {
+    const div = document.createElement("div");
+    div.className = "post-card";
+    div.innerHTML = `
+      <h4>📌 ${post.title}</h4>
+      <p><strong>Category:</strong> ${post.category}</p>
+      <p>${post.description}</p>
+      <a href="${post.link}" target="_blank">Read More →</a><br><br>
+      <button onclick="deletePost(${post.id})">Delete</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addPost() {
+  const title = document.getElementById("title").value;
+  const category = document.getElementById("category").value;
+  const description = document.getElementById("description").value;
+  const link = document.getElementById("link").value;
+
+  if (title && category && description) {
+    const newPost = { id: Date.now(), title, category, description, link };
+    posts.push(newPost);
+    savePosts();  // Save to localStorage
+    displayPosts();
+
+    document.getElementById("title").value = "";
+    document.getElementById("category").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("link").value = "";
+
+    alert("Post added successfully!");
+  } else {
+    alert("Please fill in all required fields.");
+  }
+}
+
+function deletePost(id) {
+  if(confirm("Are you sure you want to delete this post?")){
+    posts = posts.filter(p => p.id !== id);
+    savePosts(); // Save to localStorage
+    displayPosts();
+  }
+}
+
+function sendNotification() {
+  const msg = document.getElementById("notificationMsg").value;
+  if (msg) {
+    let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+    notifications.push({ id: Date.now(), message: msg, read: false });
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+    document.getElementById("notificationMsg").value = "";
+    alert("Notification sent to all users!");
+  } else {
+    alert("Enter a message to send.");
+  }
+}
+
+// Initial render
+displayPosts();
+</script>
+
+
+</body>
+</html>
